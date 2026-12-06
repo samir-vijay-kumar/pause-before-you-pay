@@ -1,0 +1,489 @@
+{
+  "_about": "All page copy for the Pause Before You Pay showcase. Author: Samir Vijay Kumar. (c) 2026 Samir Vijay Kumar. All rights reserved. Items marked _placeholder are drafts awaiting the author's wording.",
+  "meta": {
+    "title": "Pause Before You Pay · an unofficial payments concept by Samir Vijay Kumar",
+    "description": "A spoken, story-led check before the UPI PIN, in the payer's own language. A working prototype and design story by Samir Vijay Kumar. Unofficial concept, not affiliated with Google."
+  },
+  "links": {
+    "app": "app/",
+    "email": "mailto:samvijkum@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/callmesam/",
+    "resume": "assets/Samir_Vijay_Kumar_Resume.pdf",
+    "figmaEmbed": "https://embed.figma.com/design/65e1lV7QR18POjCQb7URC1/Pause-Before-You-Pay--concept-?node-id=8-247&embed-host=share",
+    "figmaOpen": "https://www.figma.com/design/65e1lV7QR18POjCQb7URC1/Pause-Before-You-Pay--concept-?node-id=8-247",
+    "github": "https://github.com/samir-vijay-kumar"
+  },
+  "nav": [
+    {
+      "id": "prototype",
+      "label": "Prototype"
+    },
+    {
+      "id": "why",
+      "label": "Story"
+    },
+    {
+      "id": "built",
+      "label": "Build"
+    },
+    {
+      "id": "process",
+      "label": "Process"
+    },
+    {
+      "id": "next",
+      "label": "Next"
+    }
+  ],
+  "hero": {
+    "pills": [
+      "Payments · Accessibility",
+      "Concept · Working prototype"
+    ],
+    "title": "Pause Before You Pay",
+    "promise": "A spoken, story-led check before the secret number, in the payer's own language.",
+    "unofficial": "An unofficial concept for Google Pay India. Not affiliated with or endorsed by Google.",
+    "role": "Concept, design and prototype by Samir Vijay Kumar · Dec 2026",
+    "tourTitle": "Try it in 5 steps",
+    "tour": [
+      {
+        "step": 1,
+        "title": "Pay someone new",
+        "hint": "Tap Pay ₹2,000 to a first-time payee."
+      },
+      {
+        "step": 2,
+        "title": "Hear the Pause",
+        "hint": "Action, amount, person, then what can't be undone."
+      },
+      {
+        "step": 3,
+        "title": "Spot the fake refund",
+        "hint": "A “refund” that sends money out. Stop leads first."
+      },
+      {
+        "step": 4,
+        "title": "Hindi in Roman script",
+        "hint": "Hear Hindi, read it in English letters."
+      },
+      {
+        "step": 5,
+        "title": "200% text and reduced motion",
+        "hint": "The same story, larger and still."
+      }
+    ],
+    "free": "Free explore",
+    "full": "Open full screen",
+    "posterCta": "Tap to start · sound on",
+    "posterCtaMobile": "View prototype",
+    "posterSub": "Sound on · about 2 min",
+    "iphoneNote": "On iPhone, voice starts after your first tap inside the prototype.",
+    "scenarioLabel": "Scenario",
+    "scenarios": [
+      {
+        "v": "happy",
+        "label": "Everyday"
+      },
+      {
+        "v": "scam",
+        "label": "Scam"
+      }
+    ],
+    "languageLabel": "Language",
+    "languages": [
+      {
+        "v": "en",
+        "label": "English",
+        "lang": "en"
+      },
+      {
+        "v": "hil",
+        "label": "Hindi · Roman",
+        "lang": "hi-Latn"
+      },
+      {
+        "v": "hi",
+        "label": "हिन्दी",
+        "lang": "hi"
+      },
+      {
+        "v": "mr",
+        "label": "मराठी",
+        "lang": "mr"
+      },
+      {
+        "v": "kn",
+        "label": "ಕನ್ನಡ",
+        "lang": "kn"
+      },
+      {
+        "v": "bho",
+        "label": "भोजपुरी",
+        "lang": "bho"
+      }
+    ],
+    "captionIdle": "Live caption: start the prototype and the story shows here as it plays.",
+    "voiceLink": "About the voice"
+  },
+  "why": {
+    "kicker": "Why it matters",
+    "statement": "Saving users from financial fraud or risky transactions makes the product stronger.",
+    "body": [
+      "UPI made paying someone as quick as sending a message. Speed is great, and it is also changing the way transactions happen. This speed also dupes many unsuspecting users. This concept was built to help users avoid scammers who talk a person into typing their own PIN, often by calling the payment a “refund” or a “prize”.",
+      "Today's confirm step asks people to read a name and an amount in a few seconds, often in a language or script that isn't their first. For a first-time payer or an anxious grandparent, that is where the payment system fails them."
+    ],
+    "kept": {
+      "label": "Kept",
+      "items": [
+        "UPI PIN",
+        "Existing confirm screen",
+        "Speed for known payees",
+        "Bank-verified names"
+      ]
+    },
+    "changed": {
+      "label": "Changed",
+      "items": [
+        "Confirm that depends on reading",
+        "“Receive money” ambiguity",
+        "Reflex taps on scam requests"
+      ]
+    }
+  },
+  "who": {
+    "kicker": "The user and the use case",
+    "statement": "Built for the people the current flow quietly leaves out.",
+    "personas": [
+      {
+        "icon": "agriculture",
+        "title": "First-time payer",
+        "text": "Paid in cash most of their life. Reads slowly, or not in English. Trusts what they hear more than what they read."
+      },
+      {
+        "icon": "storefront",
+        "title": "Rushed merchant",
+        "text": "Pays suppliers between customers. Taps by habit, so a request dressed as a refund slips through."
+      },
+      {
+        "icon": "elderly",
+        "title": "Anxious older user",
+        "text": "Trusts the confident voice on the phone more than the screen in their hand."
+      }
+    ],
+    "triggersLabel": "Pause only appears on risky-looking payments",
+    "triggers": [
+      {
+        "icon": "person_add",
+        "label": "New payee"
+      },
+      {
+        "icon": "trending_up",
+        "label": "Unusual amount"
+      },
+      {
+        "icon": "gpp_maybe",
+        "label": "“Refund · prize · KYC · cashback”"
+      },
+      {
+        "icon": "support_agent",
+        "label": "Assisted mode"
+      }
+    ],
+    "note": "Known payees and everyday amounts never see these flows."
+  },
+  "how": {
+    "kicker": "The Pause in action",
+    "statement": "Breaking the habit of the reflex action in a beat that's layered for the senses.",
+    "flows": [
+      {
+        "label": "Everyday path",
+        "chips": [
+          "New contact",
+          "Amount",
+          "Pause: action · amount · person · consequence",
+          "Secret number",
+          "Sent, spoken back"
+        ]
+      },
+      {
+        "label": "Scam path",
+        "tone": "scam",
+        "chips": [
+          "“Refund” request",
+          "Warning · Stop focused",
+          "Stop",
+          "What to do now · 1930"
+        ]
+      }
+    ],
+    "timelineLabel": "One 4-second timeline. Drag to scrub.",
+    "beats": [
+      {
+        "name": "Action",
+        "from": 0,
+        "to": 1300,
+        "text": "The coin leaves the wallet along the arrow. In the scam version, the “refund” arrow coming in is crossed out first."
+      },
+      {
+        "name": "Amount",
+        "from": 1300,
+        "to": 2300,
+        "text": "The number counts up while the voice says it. One fact on screen at a time."
+      },
+      {
+        "name": "Person",
+        "from": 2300,
+        "to": 3200,
+        "text": "The avatar and name light up as they are spoken. The bank-verified name is shown, and flagged if it doesn't match."
+      },
+      {
+        "name": "Consequence",
+        "from": 3200,
+        "to": 4200,
+        "text": "A crossed-out return path appears. Pay turns on only now, so it can't be a reflex tap."
+      }
+    ],
+    "tracks": [
+      {
+        "name": "Voice",
+        "kind": "beats"
+      },
+      {
+        "name": "Caption",
+        "kind": "beats"
+      },
+      {
+        "name": "Count-up",
+        "kind": "span",
+        "from": 1300,
+        "to": 2100
+      },
+      {
+        "name": "Name highlight",
+        "kind": "span",
+        "from": 2300,
+        "to": 3200
+      },
+      {
+        "name": "Haptic",
+        "kind": "tick",
+        "at": 0
+      },
+      {
+        "name": "Pay button",
+        "kind": "span",
+        "from": 3200,
+        "to": 4200,
+        "label": "on"
+      }
+    ]
+  },
+  "focus": {
+    "kicker": "Key focus areas",
+    "statement": "These aspects drove the design decisions.",
+    "items": [
+      {
+        "icon": "accessibility_new",
+        "title": "Accessibility",
+        "text": "Screen-reader labels, 200% text, reduced motion, 48dp targets and AA contrast or better."
+      },
+      {
+        "icon": "record_voice_over",
+        "title": "Multi-literacy",
+        "text": "Voice enabled, captions with highlights, icons and animated visuals."
+      },
+      {
+        "icon": "translate",
+        "title": "Vernacular",
+        "text": "Five languages, including Hindi in Roman script, each in its own script and typeface."
+      },
+      {
+        "icon": "shield",
+        "title": "Scam warning",
+        "text": "Money direction animation and an uneven choice alert the user to the risk. Stop leads them to resolve it."
+      }
+    ]
+  },
+  "built": {
+    "kicker": "The build",
+    "statement": "A coded prototype with Figma screens and flow.",
+    "tabs": [
+      "Screens",
+      "Figma file"
+    ],
+    "screens": [
+      {
+        "title": "Amount",
+        "src": "assets/screens/01-amount.png"
+      },
+      {
+        "title": "Pause · amount beat",
+        "src": "assets/screens/02-pause.png"
+      },
+      {
+        "title": "Secret number",
+        "src": "assets/screens/03-secret.png"
+      },
+      {
+        "title": "Sent, spoken back",
+        "src": "assets/screens/04-sent.png"
+      },
+      {
+        "title": "Scam warning",
+        "src": "assets/screens/05-scam.png"
+      },
+      {
+        "title": "What to do now",
+        "src": "assets/screens/06-what-to-do.png"
+      }
+    ],
+    "screenPlaceholder": "Screen capture to come",
+    "figmaCta": "Load the Figma file",
+    "figmaPending": "The Figma file will appear here once it is shared for viewing.",
+    "figmaMobile": "Open in Figma"
+  },
+  "watch": {
+    "kicker": "Watch it",
+    "statement": "Short walkthrough videos.",
+    "videos": [
+      {
+        "title": "Everyday · paying someone new",
+        "length": "about 0:21",
+        "src": "media/everyday.mp4",
+        "captions": "",
+        "poster": "media/everyday-poster.jpg"
+      },
+      {
+        "title": "Scam · the fake refund",
+        "length": "about 0:27",
+        "src": "media/scam.mp4",
+        "captions": "",
+        "poster": "media/scam-poster.jpg"
+      }
+    ],
+    "pending": "Recording soon",
+    "captionsOn": "Captions on screen",
+    "voiceNote": "(voice unavailable in these recordings)"
+  },
+  "process": {
+    "kicker": "The process",
+    "statement": "Using design to help make payment flows safer.",
+    "stages": [
+      {
+        "name": "Use case",
+        "text": "Exposure and insights from people who regularly pay in cash and are moving to UPI apps."
+      },
+      {
+        "name": "Research",
+        "text": "Finding the gaps in the existing offering for this use case.",
+        "ai": true
+      },
+      {
+        "name": "Ideation",
+        "text": "Framing the user story and how technology can enhance it."
+      },
+      {
+        "name": "Design",
+        "text": "User flows, screens, scripts and motion."
+      },
+      {
+        "name": "Prototype",
+        "text": "HTML-coded screens, materials and animations.",
+        "ai": true
+      },
+      {
+        "name": "Iterate",
+        "text": "Review cycles ran alongside every stage, with updates made along the way."
+      }
+    ],
+    "aiLabel": "AI-assisted",
+    "directionsLabel": "Design directions I set",
+    "_directions_placeholder": true,
+    "directions": [
+      {
+        "title": "Show, don't warn",
+        "text": "Show the money leaving the wallet, so the truth needs no reading."
+      },
+      {
+        "title": "One timeline for every sense",
+        "text": "Voice, caption, motion and haptics land on the same beat and confirm each other."
+      },
+      {
+        "title": "Friction only where risk lives",
+        "text": "Slow down only risky payments, and make Stop lead to a clear next step."
+      }
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Three facts, one at a time"
+      },
+      {
+        "id": "R2",
+        "text": "A calm break before the PIN"
+      },
+      {
+        "id": "R3",
+        "text": "One timeline for voice, caption and haptic"
+      },
+      {
+        "id": "R4",
+        "text": "Show money leaving"
+      },
+      {
+        "id": "R5",
+        "text": "Uneven choice only when risky"
+      }
+    ]
+  },
+  "next": {
+    "kicker": "What's next?",
+    "statement": "Areas of improvement",
+    "items": [
+      {
+        "icon": "potted_plant",
+        "title": "Culturally rooted micro-animations",
+        "text": "Research the symbols people recognise: a coin pouch or loose coins, not a wallet, for a farmer in a village."
+      },
+      {
+        "icon": "record_voice_over",
+        "title": "Voices people relate to",
+        "text": "Better speech for each language and dialect, with tone and pace tuned with the people who speak it."
+      },
+      {
+        "icon": "volume_off",
+        "title": "Consent and privacy",
+        "text": "Not everyone wants a payment spoken aloud. Research when, where and how to stay quiet."
+      }
+    ],
+    "cards": [
+      {
+        "title": "Coins leaving a cloth pouch",
+        "text": "Animation study"
+      },
+      {
+        "title": "Cash passed hand to hand",
+        "text": "Animation study"
+      }
+    ]
+  },
+  "about": {
+    "kicker": "About the voice and this concept",
+    "items": [
+      "Voices come from your device's speech engine, so they vary by phone and browser. Where a language has no voice, the prototype shows captions only.",
+      "On iPhone, voice starts after your first tap inside the prototype, and there is no vibration.",
+      "Bhojpuri is spoken with a Hindi voice, because few speech engines support it yet. Scripts are drafts written for this demo.",
+      "This is an unofficial concept. It is not affiliated with or endorsed by Google. No Google logos or brand assets are used; the interface follows Material 3, Google's open design system."
+    ]
+  },
+  "footer": {
+    "closing": "Building design solutions to real-world problems.",
+    "email": "Let's talk",
+    "linkedin": "LinkedIn",
+    "resume": "Resume",
+    "resumePending": "Resume coming soon",
+    "credit": "Designed and built by Samir Vijay Kumar.",
+    "rights": "© 2026 Samir Vijay Kumar. All rights reserved.",
+    "unofficial": "Unofficial concept. Not affiliated with or endorsed by Google."
+  }
+}

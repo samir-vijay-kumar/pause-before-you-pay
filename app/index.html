@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<!--
+  Pause Before You Pay · working prototype
+  Author: Samir Vijay Kumar, UX & Experience Design Lead
+  © 2026 Samir Vijay Kumar. All rights reserved.
+  Unofficial concept. Not affiliated with, or endorsed by, Google.
+  Modes: default (desktop page with controls) · ?embed=1 (phone only, driven by the showcase page)
+         · full screen on phones (automatic below 600px, or ?full=1) · ?tour=N starts at a tour step.
+  Showcase messages (same origin only): in  tour:go {step}, tour:reset, set {scn, lang}
+                                        out ready, state, beat {i, text}, tour:done {step}
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Pause Before You Pay · prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,0..1,0&display=block" rel="stylesheet">
+<style>
+/* VOICE: calm, trustworthy product demo; a design lead walking a director through one moment.
+   IDEA: a shipped-feeling Material 3 payment screen on a presenter's stage, with live annotations.
+   PICTURE: the phone itself: wallet → coin → payee, synced to voice and captions.
+   COLOUR and TYPE: M3 tonal blue on a full-bleed primary-container field; amber/red only for the scam variant. Roboto Flex + Noto Devanagari/Kannada.
+   LAYOUT: phone stage left, live beat panel right; stacks below 900px (phone first). */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1114);--ink:light-dark(#1b1c1e,#e6e7ea);--ink2:light-dark(#4a4d52,#b7bbc2);
+  --field:light-dark(#d3e3fd,#0f2a55);--line:light-dark(#dde1e6,#2c3036);--card:light-dark(#f4f6fa,#181b20);
+  --accent:light-dark(#0b57d0,#a8c7fa);--onaccent:light-dark(#fff,#062e6f);
+  --tag:light-dark(#e8f0fe,#1d2f4f);--tagink:light-dark(#0842a0,#d3e3fd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Roboto Flex",system-ui,sans-serif;overflow-x:clip}
+::selection{background:#a8c7fa;color:#041e49}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:12px}
+.ms{font-family:"Material Symbols Rounded";font-weight:500;font-style:normal;font-size:1.5em;line-height:1;display:inline-block;vertical-align:middle;font-variation-settings:"FILL" 0;-webkit-font-smoothing:antialiased;user-select:none}
+.ms.f{font-variation-settings:"FILL" 1}
+header{padding:clamp(24px,4vw,48px) max(5vw,16px) 8px;max-width:1240px;margin:auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 10px;letter-spacing:-.02em;font-weight:760;text-wrap:balance}
+.lede{max-width:62ch;color:var(--ink2);margin:0}
+.badge{display:inline-flex;gap:6px;align-items:center;margin-top:12px;font-size:13px;color:var(--ink2);border:1px solid var(--line);border-radius:99px;padding:4px 12px}
+main{max-width:1240px;margin:auto;padding:16px max(5vw,16px) 56px;display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.stage{background:var(--field);border-radius:32px;padding:28px 16px;display:grid;place-items:center;position:sticky;top:16px}
+.panel{display:grid;gap:22px}
+.grp h2{font-size:15px;margin:0 0 8px;font-weight:650}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button,.tg{font:inherit;font-size:14px;min-height:44px;padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.seg button[aria-pressed=true],.tg[aria-pressed=true]{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+.seg button .sub{opacity:.8;font-size:12px}
+.beats{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.beats li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;padding:12px 16px;border-top:1px solid var(--line);transition:background .3s}
+.beats li:first-child{border-top:0}
+.beats li .dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink2);margin:6px 0 0 6px}
+.beats li.on{background:var(--tag)}.beats li.on .dot{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent)}
+.beats li.done .dot{background:var(--ink2)}
+.beats b{display:block;font-weight:650}.beats small{color:var(--ink2);font-size:14px;line-height:1.45;display:block}
+.rt{font-size:12px;font-weight:700;color:var(--tagink);background:var(--tag);border-radius:8px;padding:2px 8px;align-self:start;white-space:nowrap}
+.log{font-size:14px;color:var(--ink2);display:flex;gap:16px;flex-wrap:wrap}
+.log span{display:inline-flex;gap:6px;align-items:center}
+.note{font-size:14px;color:var(--ink2);background:var(--card);border-radius:16px;padding:12px 16px;margin:0}
+details{border:1px solid var(--line);border-radius:16px;padding:4px 16px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.scr{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;margin:4px 0 12px}
+td,th{text-align:left;padding:8px 8px;border-top:1px solid var(--line);vertical-align:top}th{font-weight:600;color:var(--ink2);white-space:nowrap}
+.why{display:grid;gap:10px;margin:0;padding:0;list-style:none}.why li{padding-left:28px;position:relative;color:var(--ink2)}.why li b{color:var(--ink)}
+.why li .ms{position:absolute;left:0;top:1px;font-size:20px;color:var(--accent)}
+
+/* ---------- PHONE (Material 3 light, built for outdoor glare) ---------- */
+.phone{--fs:16px;--sf:#fff;--sf1:#f3f6fc;--sf2:#e9eef6;--on:#1f1f1f;--onv:#444746;--pr:#0b57d0;--pc:#d3e3fd;--onpc:#041e49;--ok:#146c2e;--okc:#c4eed0;--wn:#7a4a00;--wnc:#ffe7c2;--er:#b3261e;--erc:#f9dedc;--ol:#747775;
+  width:min(360px,100%);height:760px;border-radius:44px;background:#1b1b1f;padding:10px;box-shadow:0 30px 60px -20px rgba(4,30,73,.45),0 2px 6px rgba(0,0,0,.2);position:relative;color-scheme:light}
+.phone.buzz{animation:buzz .32s linear}
+@keyframes buzz{25%{transform:translateX(-2px)}50%{transform:translateX(2px)}75%{transform:translateX(-1px)}}
+.scrn{height:100%;border-radius:34px;overflow:hidden;background:var(--sf);color:var(--on);font-size:var(--fs);line-height:1.5;font-family:"Roboto Flex","Noto Sans Devanagari","Noto Sans Kannada",sans-serif;display:flex;flex-direction:column;position:relative}
+.sbar{display:flex;justify-content:space-between;padding:10px 22px 4px;font-size:13px;font-weight:600;flex:none}
+.sbar .ms{font-size:16px}
+.view{flex:1;display:flex;flex-direction:column;min-height:0;animation:in .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.body{flex:1;overflow-y:auto;padding:4px 20px 12px;display:flex;flex-direction:column;gap:.9em}
+.body>*{flex-shrink:0}
+.acts{flex:none;padding:12px 20px 20px;display:grid;gap:10px;background:inherit}
+.abar{display:flex;align-items:center;gap:8px;padding:4px 8px;flex:none}
+.abar .t{font-size:1.1em;font-weight:600;flex:1}
+.ib{width:48px;height:48px;border-radius:50%;border:0;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;font-size:var(--fs)}
+.ib:hover{background:rgba(0,0,0,.06)}
+.mark{width:32px;height:32px;border-radius:10px;background:conic-gradient(from 200deg,#0b57d0,#4c8df6,#0b57d0);display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;flex:none}
+.btn{font:inherit;font-size:1.05em;font-weight:600;min-height:56px;border-radius:99px;border:0;padding:.6em 1.2em;display:flex;align-items:center;justify-content:center;gap:.5em;cursor:pointer;width:100%;position:relative;overflow:hidden;text-align:center;line-height:1.25}
+.btn .ms{font-size:1.3em}
+.fill{background:var(--pr);color:#fff}.fill:hover{background:#0842a0}
+.out{background:transparent;color:var(--pr);border:1.5px solid var(--ol)}
+.danger{background:var(--er);color:#fff}
+.txt{background:transparent;color:var(--pr);min-height:48px}
+.btn:disabled{background:#e3e3e3;color:#757575;border-color:transparent;cursor:not-allowed}
+.btn:focus-visible{outline:3px solid #041e49;outline-offset:3px}
+.av{border-radius:50%;display:grid;place-items:center;font-weight:700;flex:none}
+.payee{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.35em;padding-top:.6em}
+.payee .av{width:72px;height:72px;background:var(--pc);color:var(--onpc);font-size:30px}
+.nm{font-size:1.3em;font-weight:650}
+.chip{display:inline-flex;align-items:center;gap:.35em;font-size:.82em;font-weight:500;border-radius:8px;padding:.3em .7em;line-height:1.3}
+.chip .ms{font-size:1.25em}
+.ck{background:var(--okc);color:#0a3818}.inf{background:var(--sf2);color:var(--onv)}.wr{background:var(--wnc);color:#4a2c00}.bad{background:var(--erc);color:#5f1410}
+.amt{font-size:3.2em;font-weight:720;letter-spacing:-.02em;text-align:center;font-variant-numeric:tabular-nums;line-height:1.1}
+.fld{border:1px solid var(--ol);border-radius:12px;padding:.8em 1em;color:var(--onv);font-size:.95em}
+/* pause */
+.pz{background:#e8f0fe}.pz.scam{background:#fff4e5}
+.pz .body{gap:.7em}
+.hd{font-size:1.4em;font-weight:700;line-height:1.2;margin:0}
+.pz .amt{font-size:2.6em;text-align:left}
+.who{display:flex;flex-direction:column;gap:.3em}
+.who .n{font-size:1.15em;font-weight:650}
+.st{width:100%;height:auto;display:block}
+.st text{font-family:"Roboto Flex","Noto Sans Devanagari","Noto Sans Kannada",sans-serif}
+.cap{background:#fff;border-radius:16px;padding:.8em 1em;font-size:1.1em;line-height:1.55;display:flex;gap:.6em;align-items:flex-start;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.cap .ms{color:var(--pr);font-size:1.3em;margin-top:.1em}
+.cap.talk .ms{animation:wave 1s ease-in-out infinite}
+@keyframes wave{50%{opacity:.35}}
+.cap s{text-decoration:none}
+.seg-t{border-radius:6px;padding:0 .12em;transition:background .25s,color .25s;color:#5f6368}
+.seg-t.said{color:var(--on)}
+.seg-t.on{background:var(--pc);color:var(--onpc);font-weight:650}
+.scam .seg-t.on{background:#ffdcae;color:#3b2200}
+.hold{background:transparent;border:1.5px solid var(--ol);color:#4a2c00}
+.hold i{position:absolute;inset:0;background:#ffd08a;transform-origin:left;transform:scaleX(0)}
+.hold span{position:relative;display:flex;gap:.5em;align-items:center}
+/* pin */
+.dots{display:flex;gap:18px;justify-content:center;padding:.6em 0}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--on)}.dots i.f{background:var(--on)}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 20px 20px;flex:none}
+.kp button{font:inherit;font-size:1.5em;min-height:60px;border:0;border-radius:16px;background:var(--sf1);color:var(--on);cursor:pointer}
+.kp button:active{background:var(--pc)}
+/* success / help */
+.big{width:96px;height:96px;font-size:56px;margin:1em auto .2em}
+.ok .big{background:var(--ok);color:#fff;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.cen{text-align:center}
+.rows{display:grid;gap:8px}
+.row{display:flex;gap:.9em;align-items:center;min-height:60px;padding:.6em 1em;border-radius:16px;background:var(--sf1);font-weight:550;border:0;font:inherit;color:inherit;text-align:left;width:100%;cursor:pointer}
+.row .ms{color:var(--pr)}.row.hot{background:var(--pc);color:var(--onpc)}
+.collect{background:var(--sf1);border-radius:20px;padding:1em;display:grid;gap:.6em}
+.bub{background:#fff;border-radius:4px 16px 16px 16px;padding:.7em .9em;font-size:.95em}
+.rm .stg *{transition:none!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){.view,.ok .big,.phone.buzz,.cap.talk .ms{animation:none!important}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.stage{position:static}}
+/* ---------- SHOWCASE MODES (added for the showcase page) ---------- */
+.fsbar{display:none}
+html.embed body{background:transparent;overflow:hidden}
+html.embed header,html.embed .panel{display:none}
+html.embed main{display:block;padding:0;max-width:none}
+html.embed .stage{background:transparent;padding:8px 0;position:static;border-radius:0}
+html.full,html.full body{height:100%}
+html.full body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;background:#1b1b1f}
+html.full header{display:none}
+html.full .fsbar{display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));background:#1b1b1f;color:#fff;flex:none}
+.fsbar a,.fsbar button{font:600 14px/1 "Roboto Flex",system-ui,sans-serif;color:#fff;background:transparent;border:0;min-height:48px;padding:0 12px;border-radius:99px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;cursor:pointer}
+.fsbar a:hover,.fsbar button:hover{background:rgba(255,255,255,.12)}
+.fsbar .sp{flex:1}
+.fsbar :focus-visible{outline-color:#a8c7fa}
+html.full main{display:block;flex:1;min-height:0;padding:0;max-width:none;margin:0;width:100%}
+html.full .stage{height:100%;padding:0;border-radius:0;background:transparent;position:static;display:block}
+html.full .phone{width:100%;height:100%;border-radius:0;padding:0;box-shadow:none;background:#fff}
+html.full .scrn{border-radius:0;padding-bottom:env(safe-area-inset-bottom)}
+html.full .sbar{display:none}
+html.full .panel{display:none}
+html.full.sheet .panel{display:grid;position:fixed;left:0;right:0;bottom:0;max-height:78dvh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:20px max(16px,env(safe-area-inset-left)) calc(24px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.35);z-index:5}
+.tour-ring{outline:3px solid #f6a700!important;outline-offset:4px;border-radius:16px;animation:ring 1.6s ease-in-out infinite}
+@keyframes ring{50%{outline-color:#ffd27a}}
+.rm .tour-ring{animation:none}
+@media (prefers-reduced-motion:reduce){.tour-ring{animation:none}}
+
+@media(max-width:600px){.stage{border-radius:24px;padding:16px 8px}.phone{height:720px}}
+</style>
+</head>
+<body>
+<nav class="fsbar" aria-label="Prototype">
+  <a href="../#tour" id="backLink"><span class="ms">arrow_back</span>Back to page</a><span class="sp"></span>
+  <button type="button" id="sheetB" aria-expanded="false" aria-controls="panel"><span class="ms">tune</span>Options</button>
+</nav>
+<header>
+  <h1>Pause Before You Pay</h1>
+  <p class="lede">A spoken, story-led check that appears before the UPI PIN, only when a payment is new, unusually large or looks like a scam. Voice, motion, captions and haptics all run on one timeline, in the payer's own language.</p>
+  <span class="badge"><span class="ms">info</span>Unofficial concept by Samir Vijay Kumar · not affiliated with Google</span>
+  <a class="badge" href="../" style="text-decoration:none;margin-left:6px"><span class="ms">arrow_back</span>About this concept</a>
+</header>
+<main>
+  <section class="stage" aria-label="Prototype">
+    <div class="phone" id="phone" data-tour="phone"><div class="scrn" id="scrn" lang="en">
+      <div class="sbar" aria-hidden="true"><span>9:41</span><span><span class="ms f">signal_cellular_alt</span> <span class="ms f">battery_5_bar</span></span></div>
+      <div class="view" id="view"></div>
+    </div></div>
+  </section>
+  <section class="panel" id="panel" aria-label="Controls and annotations">
+    <div class="grp"><h2>Scenario</h2><div class="seg" id="scn" data-tour="scenario">
+      <button data-v="happy" aria-pressed="true">New payee <span class="sub">· everyday</span></button>
+      <button data-v="scam" aria-pressed="false">“Refund” request <span class="sub">· scam</span></button>
+    </div></div>
+    <div class="grp"><h2>Language</h2><div class="seg" id="lng" data-tour="language"></div></div>
+    <div class="grp"><h2>Accessibility</h2><div class="seg" data-tour="access">
+      <button class="tg" id="tVoice" aria-pressed="true"><span class="ms">volume_up</span>Voice</button>
+      <button class="tg" id="tMotion" aria-pressed="false"><span class="ms">animation</span>Reduce motion</button>
+      <button class="tg" id="tText" aria-pressed="false"><span class="ms">format_size</span>Text 200%</button>
+      <button class="tg" id="tRestart" aria-pressed="false"><span class="ms">restart_alt</span>Restart</button>
+    </div></div>
+    <div class="grp"><h2>What's happening in the flow now</h2>
+      <ol class="beats" id="beats"></ol>
+    </div>
+    <div class="log" aria-live="polite"><span><span class="ms">vibration</span><span id="hap">Haptic: none yet</span></span><span><span class="ms">record_voice_over</span><span id="vc">Voice: tap Pay to start</span></span></div>
+    <div class="grp"><h2>Key design decisions</h2><ul class="why">
+      <li><span class="ms">swap_horiz</span><b>Show the lie</b> Scammers use messaging like “you will receive money”, “refund”. The animation visualises the transaction to inform the user.</li>
+      <li><span class="ms">graphic_eq</span><b>Lively experience</b> Voice, caption highlight, amount count-up, name highlight and haptic all fire on the same beat, so sound and screen confirm each other.</li>
+      <li><span class="ms">balance</span><b>Uneven only when risky</b> Everyday: two equal, full-width choices. Scam: Stop has focus and paying needs a 1-second hold. Known payees never see this screen.</li>
+      <li><span class="ms">translate</span><b>Simplified words</b> “Send” / <s style="text-decoration:line-through">“debit”</s> &nbsp;“Secret number” / <s style="text-decoration:line-through">“UPI PIN”</s></li>
+    </ul></div>
+    <details><summary>All scripts in this language</summary><div class="scr"><table id="scripts"></table></div></details>
+    <p class="note" id="vnote">Spoken with your browser's built-in voice. “Hinglish” is for people who speak Hindi and read English letters, the way many UPI users text: you hear Hindi and read it in Roman script. Bhojpuri uses a Hindi voice, because few text-to-speech engines support it yet (Bhashini is the route for a real build). Every script here is a draft and needs review by a native speaker.</p>
+  </section>
+</main>
+<script>
+{
+const L={
+en:{label:"English",tts:"en-IN",you:"You",ramesh:"Ramesh Kumar",rShort:"Ramesh",suresh:"Suresh Tiwari",refund:"Refund",
+ sendTitle:"Sending money",firstTime:"First payment to this person",bankName:"Name in bank",pay:"Pay ₹2,000",note:"Add a note",
+ pauseTitle:"Check before you pay",scamTitle:"Stop. This may be a trick",why:"Request says “refund”",replay:"Replay",
+ yes:"Yes, pay Ramesh",stop:"Stop",hold:"Hold to pay anyway",holding:"Keep holding…",
+ pinTitle:"Type your secret number",pinSub:"UPI PIN · never tell anyone",pinHint:"Demo: tap any 4 numbers",pinSay:"Now type your secret number. Never tell it to anyone.",
+ sent:"₹2,000 sent",to:"to",successSay:"Done. You sent 2,000 rupees to Ramesh Kumar.",successSayS:"Done. You sent 2,000 rupees to Suresh Tiwari.",done:"Done",
+ stoppedTitle:"Payment stopped",stoppedSub:"Nothing was sent. Your money is safe.",mistake:"Tapped Stop by mistake? Pay Ramesh",
+ collectTitle:"Money request",collectFrom:"QuickRefund Help",collectNote:"Refund for your order. Approve to receive ₹2,000.",decline:"Decline",mismatch:"Name in bank is different",
+ helpTitle:"You stopped. Your money is safe.",helpSub:"What to do now",block:"Block this person",report:"Report as scam",call:"Call 1930 · free cyber-crime helpline",family:"Call someone you trust",
+ happy:[["You are sending","You are sending"],["₹2,000","2,000 rupees"],["to Ramesh Kumar.","to Ramesh Kumar."],["Money you send cannot be taken back.","Money you send cannot be taken back."]],
+ scam:[["This says “refund”, but you are sending","This says refund. But you are sending"],["₹2,000","2,000 rupees"],["to Suresh Tiwari, a person, not a company.","to Suresh Tiwari. A person, not a company."],["Nobody needs your secret number to send you money. Stop.","Nobody needs your secret number to send you money. Stop."]]},
+hi:{label:"हिन्दी",tts:"hi-IN",you:"आप",ramesh:"रमेश कुमार",rShort:"रमेश",suresh:"सुरेश तिवारी",refund:"रिफ़ंड",
+ sendTitle:"पैसे भेज रहे हैं",firstTime:"इन्हें पहली बार भेज रहे हैं",bankName:"बैंक में नाम",pay:"₹2,000 भेजें",note:"नोट लिखें",
+ pauseTitle:"भेजने से पहले देख लें",scamTitle:"रुकिए। यह धोखा हो सकता है",why:"माँग में “रिफ़ंड” लिखा है",replay:"फिर सुनें",
+ yes:"हाँ, रमेश को भेजें",stop:"रुकें",hold:"फिर भी भेजने के लिए दबाकर रखें",holding:"दबाए रखें…",
+ pinTitle:"अपना गुप्त नंबर डालें",pinSub:"UPI PIN · किसी को न बताएँ",pinHint:"डेमो: कोई भी 4 नंबर दबाएँ",pinSay:"अब अपना गुप्त नंबर डालें। इसे किसी को न बताएँ।",
+ sent:"₹2,000 भेज दिए",to:"को",successSay:"हो गया। आपने रमेश कुमार को दो हज़ार रुपये भेजे।",successSayS:"हो गया। आपने सुरेश तिवारी को दो हज़ार रुपये भेजे।",done:"ठीक है",
+ stoppedTitle:"भुगतान रोक दिया",stoppedSub:"कुछ नहीं भेजा गया। आपका पैसा सुरक्षित है।",mistake:"गलती से रोका? रमेश को भेजें",
+ collectTitle:"पैसे की माँग",collectFrom:"QuickRefund Help",collectNote:"आपके ऑर्डर का रिफ़ंड। ₹2,000 पाने के लिए मंज़ूर करें।",decline:"मना करें",mismatch:"बैंक में नाम अलग है",
+ helpTitle:"आपने रोक दिया। पैसा सुरक्षित है।",helpSub:"अब क्या करें",block:"इस व्यक्ति को ब्लॉक करें",report:"धोखे की शिकायत करें",call:"1930 पर कॉल करें · मुफ़्त साइबर हेल्पलाइन",family:"किसी भरोसेमंद को फ़ोन करें",
+ happy:[["आप भेज रहे हैं","आप भेज रहे हैं"],["₹2,000","दो हज़ार रुपये"],["रमेश कुमार को।","रमेश कुमार को।"],["भेजा हुआ पैसा वापस नहीं आता।","भेजा हुआ पैसा वापस नहीं आता।"]],
+ scam:[["इसमें “रिफ़ंड” लिखा है, पर आप भेज रहे हैं","इसमें रिफ़ंड लिखा है, पर आप भेज रहे हैं"],["₹2,000","दो हज़ार रुपये"],["सुरेश तिवारी को, किसी कंपनी को नहीं।","सुरेश तिवारी को, किसी कंपनी को नहीं।"],["पैसे पाने के लिए किसी को आपका गुप्त नंबर नहीं चाहिए। रुक जाइए।","पैसे पाने के लिए किसी को आपका गुप्त नंबर नहीं चाहिए। रुक जाइए।"]]},
+mr:{label:"मराठी",tts:"mr-IN",you:"तुम्ही",ramesh:"रमेश कुमार",rShort:"रमेश",suresh:"सुरेश तिवारी",refund:"रिफंड",
+ sendTitle:"पैसे पाठवत आहात",firstTime:"यांना पहिल्यांदाच पाठवत आहात",bankName:"बँकेतील नाव",pay:"₹2,000 पाठवा",note:"टीप लिहा",
+ pauseTitle:"पाठवण्याआधी तपासा",scamTitle:"थांबा. ही फसवणूक असू शकते",why:"मागणीत “रिफंड” लिहिले आहे",replay:"पुन्हा ऐका",
+ yes:"हो, रमेशना पाठवा",stop:"थांबा",hold:"तरीही पाठवायला दाबून ठेवा",holding:"दाबून ठेवा…",
+ pinTitle:"तुमचा गुप्त नंबर टाका",pinSub:"UPI PIN · कोणालाही सांगू नका",pinHint:"डेमो: कोणतेही 4 नंबर दाबा",pinSay:"आता तुमचा गुप्त नंबर टाका. तो कोणालाही सांगू नका.",
+ sent:"₹2,000 पाठवले",to:"यांना",successSay:"झाले. तुम्ही रमेश कुमार यांना दोन हजार रुपये पाठवले.",successSayS:"झाले. तुम्ही सुरेश तिवारी यांना दोन हजार रुपये पाठवले.",done:"ठीक आहे",
+ stoppedTitle:"पेमेंट थांबवले",stoppedSub:"काहीही पाठवले नाही. तुमचे पैसे सुरक्षित आहेत.",mistake:"चुकून थांबवले? रमेशना पाठवा",
+ collectTitle:"पैशांची मागणी",collectFrom:"QuickRefund Help",collectNote:"तुमच्या ऑर्डरचा रिफंड. ₹2,000 मिळवण्यासाठी मंजूर करा.",decline:"नाकारा",mismatch:"बँकेतील नाव वेगळे आहे",
+ helpTitle:"तुम्ही थांबवले. पैसे सुरक्षित आहेत.",helpSub:"आता काय करावे",block:"या व्यक्तीला ब्लॉक करा",report:"फसवणुकीची तक्रार करा",call:"1930 वर फोन करा · मोफत सायबर हेल्पलाइन",family:"विश्वासातल्या व्यक्तीला फोन करा",
+ happy:[["तुम्ही पाठवत आहात","तुम्ही पाठवत आहात"],["₹2,000","दोन हजार रुपये"],["रमेश कुमार यांना.","रमेश कुमार यांना."],["पाठवलेले पैसे परत येत नाहीत.","पाठवलेले पैसे परत येत नाहीत."]],
+ scam:[["यावर “रिफंड” लिहिले आहे, पण तुम्ही पाठवत आहात","यावर रिफंड लिहिले आहे, पण तुम्ही पाठवत आहात"],["₹2,000","दोन हजार रुपये"],["सुरेश तिवारी यांना, कंपनीला नाही.","सुरेश तिवारी यांना, कंपनीला नाही."],["पैसे मिळवण्यासाठी कोणालाही तुमचा गुप्त नंबर लागत नाही. थांबा.","पैसे मिळवण्यासाठी कोणालाही तुमचा गुप्त नंबर लागत नाही. थांबा."]]},
+kn:{label:"ಕನ್ನಡ",tts:"kn-IN",you:"ನೀವು",ramesh:"ರಮೇಶ್ ಕುಮಾರ್",rShort:"ರಮೇಶ್",suresh:"ಸುರೇಶ್ ತಿವಾರಿ",refund:"ರೀಫಂಡ್",
+ sendTitle:"ಹಣ ಕಳುಹಿಸುತ್ತಿದ್ದೀರಿ",firstTime:"ಇವರಿಗೆ ಮೊದಲ ಬಾರಿ ಕಳುಹಿಸುತ್ತಿದ್ದೀರಿ",bankName:"ಬ್ಯಾಂಕ್‌ನಲ್ಲಿರುವ ಹೆಸರು",pay:"₹2,000 ಕಳುಹಿಸಿ",note:"ಟಿಪ್ಪಣಿ ಸೇರಿಸಿ",
+ pauseTitle:"ಕಳುಹಿಸುವ ಮೊದಲು ನೋಡಿ",scamTitle:"ನಿಲ್ಲಿ. ಇದು ಮೋಸ ಇರಬಹುದು",why:"ಬೇಡಿಕೆಯಲ್ಲಿ “ರೀಫಂಡ್” ಇದೆ",replay:"ಮತ್ತೆ ಕೇಳಿ",
+ yes:"ಹೌದು, ರಮೇಶ್‌ಗೆ ಕಳುಹಿಸಿ",stop:"ನಿಲ್ಲಿಸಿ",hold:"ಆದರೂ ಕಳುಹಿಸಲು ಒತ್ತಿ ಹಿಡಿಯಿರಿ",holding:"ಒತ್ತಿ ಹಿಡಿದಿರಿ…",
+ pinTitle:"ನಿಮ್ಮ ರಹಸ್ಯ ಸಂಖ್ಯೆ ಹಾಕಿ",pinSub:"UPI PIN · ಯಾರಿಗೂ ಹೇಳಬೇಡಿ",pinHint:"ಡೆಮೊ: ಯಾವುದಾದರೂ 4 ಸಂಖ್ಯೆ ಒತ್ತಿ",pinSay:"ಈಗ ನಿಮ್ಮ ರಹಸ್ಯ ಸಂಖ್ಯೆ ಹಾಕಿ. ಅದನ್ನು ಯಾರಿಗೂ ಹೇಳಬೇಡಿ.",
+ sent:"₹2,000 ಕಳುಹಿಸಲಾಗಿದೆ",to:"ಅವರಿಗೆ",successSay:"ಆಯಿತು. ನೀವು ರಮೇಶ್ ಕುಮಾರ್ ಅವರಿಗೆ ಎರಡು ಸಾವಿರ ರೂಪಾಯಿ ಕಳುಹಿಸಿದಿರಿ.",successSayS:"ಆಯಿತು. ನೀವು ಸುರೇಶ್ ತಿವಾರಿ ಅವರಿಗೆ ಎರಡು ಸಾವಿರ ರೂಪಾಯಿ ಕಳುಹಿಸಿದಿರಿ.",done:"ಸರಿ",
+ stoppedTitle:"ಪಾವತಿ ನಿಲ್ಲಿಸಲಾಗಿದೆ",stoppedSub:"ಏನನ್ನೂ ಕಳುಹಿಸಿಲ್ಲ. ನಿಮ್ಮ ಹಣ ಸುರಕ್ಷಿತ.",mistake:"ತಪ್ಪಾಗಿ ನಿಲ್ಲಿಸಿದಿರಾ? ರಮೇಶ್‌ಗೆ ಕಳುಹಿಸಿ",
+ collectTitle:"ಹಣದ ಬೇಡಿಕೆ",collectFrom:"QuickRefund Help",collectNote:"ನಿಮ್ಮ ಆರ್ಡರ್‌ನ ರೀಫಂಡ್. ₹2,000 ಪಡೆಯಲು ಅನುಮೋದಿಸಿ.",decline:"ನಿರಾಕರಿಸಿ",mismatch:"ಬ್ಯಾಂಕ್ ಹೆಸರು ಬೇರೆ ಇದೆ",
+ helpTitle:"ನೀವು ನಿಲ್ಲಿಸಿದಿರಿ. ಹಣ ಸುರಕ್ಷಿತ.",helpSub:"ಈಗ ಏನು ಮಾಡಬೇಕು",block:"ಈ ವ್ಯಕ್ತಿಯನ್ನು ಬ್ಲಾಕ್ ಮಾಡಿ",report:"ಮೋಸ ಎಂದು ದೂರು ನೀಡಿ",call:"1930ಗೆ ಕರೆ ಮಾಡಿ · ಉಚಿತ ಸೈಬರ್ ಸಹಾಯವಾಣಿ",family:"ನಂಬಿಕೆಯ ವ್ಯಕ್ತಿಗೆ ಕರೆ ಮಾಡಿ",
+ happy:[["ನೀವು ಹಣ ಕಳುಹಿಸುತ್ತಿದ್ದೀರಿ","ನೀವು ಹಣ ಕಳುಹಿಸುತ್ತಿದ್ದೀರಿ"],["₹2,000","ಎರಡು ಸಾವಿರ ರೂಪಾಯಿ"],["ರಮೇಶ್ ಕುಮಾರ್ ಅವರಿಗೆ.","ರಮೇಶ್ ಕುಮಾರ್ ಅವರಿಗೆ."],["ಕಳುಹಿಸಿದ ಹಣ ವಾಪಸ್ ಬರುವುದಿಲ್ಲ.","ಕಳುಹಿಸಿದ ಹಣ ವಾಪಸ್ ಬರುವುದಿಲ್ಲ."]],
+ scam:[["ಇದರಲ್ಲಿ “ರೀಫಂಡ್” ಎಂದಿದೆ, ಆದರೆ ನೀವು ಹಣ ಕಳುಹಿಸುತ್ತಿದ್ದೀರಿ","ಇದರಲ್ಲಿ ರೀಫಂಡ್ ಎಂದಿದೆ, ಆದರೆ ನೀವು ಹಣ ಕಳುಹಿಸುತ್ತಿದ್ದೀರಿ"],["₹2,000","ಎರಡು ಸಾವಿರ ರೂಪಾಯಿ"],["ಸುರೇಶ್ ತಿವಾರಿ ಅವರಿಗೆ, ಕಂಪನಿಗೆ ಅಲ್ಲ.","ಸುರೇಶ್ ತಿವಾರಿ ಅವರಿಗೆ, ಕಂಪನಿಗೆ ಅಲ್ಲ."],["ಹಣ ಕೊಡಲು ಯಾರಿಗೂ ನಿಮ್ಮ ರಹಸ್ಯ ಸಂಖ್ಯೆ ಬೇಕಿಲ್ಲ. ನಿಲ್ಲಿಸಿ.","ಹಣ ಕೊಡಲು ಯಾರಿಗೂ ನಿಮ್ಮ ರಹಸ್ಯ ಸಂಖ್ಯೆ ಬೇಕಿಲ್ಲ. ನಿಲ್ಲಿಸಿ."]]},
+bho:{label:"भोजपुरी",tts:"hi-IN",you:"रउआ",ramesh:"रमेश कुमार",rShort:"रमेश",suresh:"सुरेश तिवारी",refund:"रिफंड",
+ sendTitle:"पइसा भेजत बानी",firstTime:"इनका के पहिला बेर भेजत बानी",bankName:"बैंक में नाम",pay:"₹2,000 भेजीं",note:"नोट लिखीं",
+ pauseTitle:"भेजे से पहिले देख लीं",scamTitle:"रुकीं। ई धोखा हो सकेला",why:"माँग में “रिफंड” लिखल बा",replay:"फेर से सुनीं",
+ yes:"हँ, रमेश के भेजीं",stop:"रुकीं",hold:"तबो भेजे खातिर दबा के राखीं",holding:"दबवले राखीं…",
+ pinTitle:"आपन गुप्त नंबर डालीं",pinSub:"UPI PIN · केहू के मत बताईं",pinHint:"डेमो: कवनो 4 नंबर दबाईं",pinSay:"अब आपन गुप्त नंबर डालीं। केहू के मत बताईं।",
+ sent:"₹2,000 भेजा गइल",to:"के",successSay:"हो गइल। रउआ रमेश कुमार के दू हजार रुपया भेज देनी।",successSayS:"हो गइल। रउआ सुरेश तिवारी के दू हजार रुपया भेज देनी।",done:"ठीक बा",
+ stoppedTitle:"भुगतान रोक दिहल गइल",stoppedSub:"कुछुओ ना भेजाइल। रउआ पइसा सुरक्षित बा।",mistake:"गलती से रोक देनी? रमेश के भेजीं",
+ collectTitle:"पइसा के माँग",collectFrom:"QuickRefund Help",collectNote:"रउआ ऑर्डर के रिफंड। ₹2,000 पावे खातिर मंजूर करीं।",decline:"मना करीं",mismatch:"बैंक में नाम अलग बा",
+ helpTitle:"रउआ रोक देनी। पइसा सुरक्षित बा।",helpSub:"अब का करीं",block:"एह आदमी के ब्लॉक करीं",report:"धोखा के शिकायत करीं",call:"1930 पर फोन करीं · मुफ्त साइबर हेल्पलाइन",family:"कवनो भरोसा वाला के फोन करीं",
+ happy:[["रउआ भेजत बानी","रउआ भेजत बानी"],["₹2,000","दू हजार रुपया"],["रमेश कुमार के।","रमेश कुमार के।"],["भेजल पइसा वापस ना आवेला।","भेजल पइसा वापस ना आवेला।"]],
+ scam:[["एहमें “रिफंड” लिखल बा, बाकिर रउआ भेजत बानी","एहमें रिफंड लिखल बा, बाकिर रउआ भेजत बानी"],["₹2,000","दू हजार रुपया"],["सुरेश तिवारी के, कवनो कंपनी के ना।","सुरेश तिवारी के, कवनो कंपनी के ना।"],["पइसा देवे खातिर केहू के रउआ गुप्त नंबर ना चाहीं। रुक जाईं।","पइसा देवे खातिर केहू के रउआ गुप्त नंबर ना चाहीं। रुक जाईं।"]]}
+};
+/* Hindi spoken, shown in Roman script: display strings romanised; spoken strings reuse the Devanagari Hindi so the Hindi voice pronounces them naturally */
+L.hil=Object.assign({},L.hi,{label:"Hinglish",you:"Aap",ramesh:"Ramesh Kumar",rShort:"Ramesh",suresh:"Suresh Tiwari",refund:"Refund",
+ sendTitle:"Paise bhej rahe hain",firstTime:"Inhe pehli baar bhej rahe hain",bankName:"Bank mein naam",pay:"₹2,000 bhejein",note:"Note likhein",
+ pauseTitle:"Bhejne se pehle dekh lein",scamTitle:"Rukiye. Yeh dhokha ho sakta hai",why:"Maang mein “refund” likha hai",replay:"Phir sunein",
+ yes:"Haan, Ramesh ko bhejein",stop:"Rukein",hold:"Phir bhi bhejne ke liye dabakar rakhein",holding:"Dabaye rakhein…",
+ pinTitle:"Apna gupt number daalein",pinSub:"UPI PIN · kisi ko na batayein",pinHint:"Demo: koi bhi 4 number dabayein",
+ sent:"₹2,000 bhej diye",to:"ko",done:"Theek hai",
+ stoppedTitle:"Payment rok diya",stoppedSub:"Kuch nahin bheja gaya. Aapka paisa surakshit hai.",mistake:"Galti se roka? Ramesh ko bhejein",
+ collectTitle:"Paise ki maang",collectNote:"Aapke order ka refund. ₹2,000 paane ke liye manzoor karein.",decline:"Mana karein",mismatch:"Bank mein naam alag hai",
+ helpTitle:"Aapne rok diya. Paisa surakshit hai.",helpSub:"Ab kya karein",block:"Is vyakti ko block karein",report:"Dhokhe ki shikayat karein",call:"1930 par call karein · muft cyber helpline",family:"Kisi bharosemand ko phone karein",
+ happy:[["Aap bhej rahe hain",L.hi.happy[0][1]],["₹2,000",L.hi.happy[1][1]],["Ramesh Kumar ko.",L.hi.happy[2][1]],["Bheja hua paisa wapas nahin aata.",L.hi.happy[3][1]]],
+ scam:[["Ismein “refund” likha hai, par aap bhej rahe hain",L.hi.scam[0][1]],["₹2,000",L.hi.scam[1][1]],["Suresh Tiwari ko, kisi company ko nahin.",L.hi.scam[2][1]],["Paise paane ke liye kisi ko aapka gupt number nahin chahiye. Ruk jaiye.",L.hi.scam[3][1]]]});
+const ORDER=["en","hil","hi","mr","kn","bho"],LANGATTR={hil:"hi-Latn"};
+const BEATS=[
+ ["Action of money going out","The coin leaves the wallet along the arrow. In the scam version, the “refund” arrow coming in is crossed out first.","R4"],
+ ["Amount counted as it's spoken","The number counts up while the voice says it. Only three facts on screen, one at a time.","R1 · R3"],
+ ["Person highlighted when named","Karaoke-style: the avatar and name light up as they are spoken. The bank-verified name is shown, and flagged if it doesn't match.","R3"],
+ ["Consequence of no-way back","A crossed-out return path appears. The Pay button only turns on now, about 4 seconds in, so it can't be a reflex tap.","R2 · R4"],
+ ["Choice weighted by risk","Everyday: two equal buttons. Scam: Stop has focus and paying needs a 1-second hold. Stop always leads to a next step.","R5"]];
+const S={lang:"en",scn:"happy",voice:true,rm:matchMedia("(prefers-reduced-motion: reduce)").matches,big:false,run:0,pin:"",seen:false};
+const $=s=>document.querySelector(s),scrn=$("#scrn"),phone=$("#phone");
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const T=()=>L[S.lang];
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+/* ---- voice ---- */
+let voices=[];const loadV=()=>{try{voices=speechSynthesis.getVoices()}catch(e){}};loadV();try{speechSynthesis.onvoiceschanged=loadV}catch(e){}
+function pickVoice(lang){if(!voices.length)loadV();const n=v=>v.lang.replace("_","-").toLowerCase(),l=lang.toLowerCase(),p=l.slice(0,2);return voices.find(v=>n(v)===l)||voices.find(v=>n(v).startsWith(p))||(p==="mr"?pickVoice("hi-IN"):null)}
+function speak(text,minMs){
+  return new Promise(res=>{
+    const floor=wait(minMs||700);
+    if(!S.voice||!("speechSynthesis" in window)){floor.then(res);return}
+    const v=pickVoice(T().tts);
+    let done=false;const fin=()=>{if(!done){done=true;floor.then(res)}};
+    try{speechSynthesis.cancel();speechSynthesis.resume();const u=new SpeechSynthesisUtterance(text);u.lang=T().tts;if(v){u.voice=v;u.lang=v.lang}else{$("#vc").textContent="Voice: no "+T().label+" voice found, asking the browser for "+T().tts}u.rate=.92;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);
+      if(v)$("#vc").textContent="Voice: "+v.name+(S.lang==="mr"&&!v.lang.startsWith("mr")?" (Hindi voice standing in for Marathi)":"")+(S.lang==="bho"?" (Hindi voice standing in for Bhojpuri)":S.lang==="hil"?" (spoken in Hindi, captions in Roman script)":"");}catch(e){fin()}
+    setTimeout(fin,Math.max(4500,text.length*120));
+  });
+}
+function hush(){try{speechSynthesis.cancel()}catch(e){}}
+function haptic(kind){
+  const pat=kind==="caution"?[40,60,40]:[20,40,80];
+  try{navigator.vibrate&&navigator.vibrate(pat)}catch(e){}
+  $("#hap").textContent="Haptic: "+(kind==="caution"?"caution, two soft taps":"success, one rising tap")+" ("+pat.join("-")+" ms)";
+  if(!S.rm){phone.classList.remove("buzz");void phone.offsetWidth;phone.classList.add("buzz")}
+}
+/* ---- beats panel ---- */
+function beats(n){$("#beats").innerHTML=BEATS.map((b,i)=>`<li class="${i===n?"on":i<n?"done":""}"><span class="dot"></span><span><b>${b[0]}</b><small>${b[1]}</small></span><span class="rt">${b[2]}</span></li>`).join("")}
+/* ---- screens ---- */
+const bar=(title,back)=>`<div class="abar">${back?`<button class="ib" aria-label="Back" data-go="${back}"><span class="ms">arrow_back</span></button>`:`<span style="width:8px"></span>`}<span class="mark" aria-hidden="true">P</span><span class="t">${esc(title)}</span></div>`;
+const scr={
+ start(){const t=T();if(S.scn==="scam")return scr.collect();
+  return `${bar(t.sendTitle,"start")}<div class="body"><div class="payee"><span class="av" aria-hidden="true">R</span><span class="nm">${esc(t.ramesh)}</span>
+   <span class="chip ck"><span class="ms f">verified</span>${esc(t.bankName)}: RAMESH KUMAR</span><span class="chip inf"><span class="ms">person_add</span>${esc(t.firstTime)}</span></div>
+   <div class="amt" aria-label="2,000 rupees">₹2,000</div><div class="fld">${esc(t.note)}</div></div>
+   <div class="acts"><button class="btn fill" data-go="pause" data-tour="pay"><span class="ms">send</span>${esc(t.pay)}</button></div>`},
+ collect(){const t=T();return `${bar(t.collectTitle,"start")}<div class="body"><div class="payee"><span class="av" aria-hidden="true" style="background:#e9eef6;color:#444746">Q</span><span class="nm">${esc(t.collectFrom)}</span>
+   <span class="chip inf"><span class="ms">person_add</span>${esc(t.firstTime)}</span></div>
+   <div class="collect"><div class="bub">${esc(t.collectNote)}</div></div><div class="amt" aria-label="2,000 rupees">₹2,000</div></div>
+   <div class="acts"><button class="btn fill" data-go="pause" data-tour="pay"><span class="ms">send</span>${esc(t.pay)}</button><button class="btn out" data-go="start">${esc(t.decline)}</button></div>`},
+ pause(){const t=T(),sc=S.scn==="scam",segs=t[sc?"scam":"happy"];
+  const name=sc?t.suresh:t.ramesh,ini=sc?"S":"R",bank=sc?"SURESH TIWARI":"RAMESH KUMAR";
+  return `<div class="view pz ${sc?"scam":""}" style="animation:none"><div class="abar"><span class="chip ${sc?"wr":"inf"}" style="margin-left:12px"><span class="ms">${sc?"warning":"info"}</span>${esc(sc?t.why:t.firstTime)}</span><span style="flex:1"></span>
+   <button class="ib" id="rep" aria-label="${esc(t.replay)}"><span class="ms">replay</span></button></div>
+   <div class="body"><h2 class="hd">${esc(sc?t.scamTitle:t.pauseTitle)}</h2>
+   <div class="amt" id="amt" aria-label="2,000 rupees">₹0</div>
+   <div class="who"><span class="n" id="who">${esc(sc?t.collectFrom:name)}</span>
+    <span class="chip ${sc?"bad":"ck"}" style="align-self:flex-start"><span class="ms ${sc?"":"f"}">${sc?"report":"verified"}</span>${esc(sc?t.mismatch:t.bankName)}: ${bank}</span></div>
+   ${stage(t,sc,ini,sc?t.suresh.split(" ")[0]:t.rShort)}
+   <div class="cap" id="cap" aria-live="polite" data-tour="caption"><span class="ms" aria-hidden="true">graphic_eq</span><span>${segs.map((s,i)=>`<span class="seg-t" data-i="${i}">${esc(s[0])}</span>`).join(" ")}</span></div></div>
+   <div class="acts" style="background:transparent">${sc?
+    `<button class="btn danger" id="stopB" data-go="help" data-tour="stop"><span class="ms f">front_hand</span>${esc(t.stop)}</button><button class="btn hold" id="holdB" disabled><i></i><span><span class="ms">touch_app</span><span id="holdL">${esc(t.hold)}</span></span></button>`:
+    `<button class="btn fill" id="yesB" data-go="pin" disabled><span class="ms">check</span>${esc(t.yes)}</button><button class="btn out" id="stopB" data-go="stopped"><span class="ms">front_hand</span>${esc(t.stop)}</button>`}</div></div>`},
+ pin(){const t=T();return `${bar(t.pinTitle,"start")}<div class="body cen" style="justify-content:center"><span class="ms" style="font-size:40px;color:var(--pr)">lock</span>
+   <h2 class="hd">${esc(t.pinTitle)}</h2><p style="margin:0;color:var(--onv)">${esc(t.pinSub)}</p><div class="dots" id="dots" aria-label="0 of 4 numbers entered">${"<i></i>".repeat(4)}</div><p style="margin:0;font-size:.85em;color:var(--onv)">${esc(t.pinHint)}</p></div>
+   <div class="kp">${[1,2,3,4,5,6,7,8,9,"⌫",0,"✓"].map(k=>`<button data-k="${k}" aria-label="${k==="⌫"?"Delete":k==="✓"?"Submit":k}">${k}</button>`).join("")}</div>`},
+ success(){const t=T(),sc=S.scn==="scam";return `<div class="view ok" style="animation:none">${bar("", "")}<div class="body cen"><span class="av big"><span class="ms f" style="font-size:56px">check</span></span>
+   <div class="amt">${esc(t.sent)}</div><p style="margin:0;font-size:1.15em">${esc(t.to)} <b>${esc(sc?t.suresh:t.ramesh)}</b></p>
+   <button class="btn txt" id="rep2" style="width:auto;margin:auto"><span class="ms">volume_up</span>${esc(t.replay)}</button></div>
+   <div class="acts"><button class="btn fill" data-go="start">${esc(t.done)}</button></div></div>`},
+ stopped(){const t=T();return `${bar(t.stoppedTitle,"start")}<div class="body cen" style="justify-content:center"><span class="av big" style="background:var(--sf2);color:var(--onv)"><span class="ms f" style="font-size:52px">pause</span></span>
+   <h2 class="hd">${esc(t.stoppedTitle)}</h2><p style="margin:0">${esc(t.stoppedSub)}</p></div>
+   <div class="acts"><button class="btn fill" data-go="start">${esc(t.done)}</button><button class="btn txt" data-go="pause">${esc(t.mistake)}</button></div>`},
+ help(){const t=T();return `${bar(t.helpSub,"start")}<div class="body"><div class="cen"><span class="av big" style="background:var(--okc);color:var(--ok)"><span class="ms f" style="font-size:52px">shield</span></span>
+   <h2 class="hd">${esc(t.helpTitle)}</h2><p style="margin:.3em 0 0;color:var(--onv)">${esc(t.helpSub)}</p></div>
+   <div class="rows"><button class="row hot"><span class="ms f">call</span>${esc(t.call)}</button><button class="row"><span class="ms">family_restroom</span>${esc(t.family)}</button>
+   <button class="row"><span class="ms">block</span>${esc(t.block)}</button><button class="row"><span class="ms">flag</span>${esc(t.report)}</button></div></div>
+   <div class="acts"><button class="btn out" data-go="start">${esc(t.done)}</button></div>`}
+};
+function stage(t,sc,ini,short){
+ return `<svg class="st stg" id="stg" viewBox="0 0 320 170" role="img" aria-label="${esc(t.you)} → ${esc(short)}">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b57d0"/></marker></defs>
+  ${sc?`<g id="lie" opacity=".9"><path d="M238 64C205 18 156 18 122 60" fill="none" stroke="#b06d00" stroke-width="3" stroke-dasharray="6 6"/><text x="180" y="18" text-anchor="middle" font-size="14" font-weight="700" fill="#7a4a00">${esc(t.refund)} → ${esc(t.you)}?</text><line id="strike" x1="128" y1="13" x2="128" y2="13" stroke="#b3261e" stroke-width="3" stroke-linecap="round"/></g>`:""}
+  <path id="arc" d="M120 92C162 52 206 52 236 88" fill="none" stroke="#0b57d0" stroke-width="4" stroke-linecap="round" marker-end="url(#ah)" stroke-dasharray="160" stroke-dashoffset="160"/>
+  <g id="ret" opacity="0"><path d="M236 116C204 158 152 158 120 120" fill="none" stroke="#747775" stroke-width="3" stroke-dasharray="4 7"/><circle cx="178" cy="148" r="13" fill="#fff" stroke="#b3261e" stroke-width="2.5"/><path d="M172 142l12 12M184 142l-12 12" stroke="#b3261e" stroke-width="3" stroke-linecap="round"/></g>
+  <g><rect x="24" y="66" width="92" height="64" rx="14" fill="#0b57d0"/><rect x="24" y="66" width="92" height="20" rx="10" fill="#0842a0"/><rect x="86" y="88" width="34" height="24" rx="8" fill="#d3e3fd"/><circle cx="100" cy="100" r="5" fill="#0b57d0"/>
+   <rect x="34" y="96" width="44" height="26" rx="5" fill="#0842a0"/><rect id="lvl" x="36" y="98" width="40" height="22" rx="4" fill="#c4eed0"/>
+   <text x="70" y="152" text-anchor="middle" font-size="15" font-weight="600" fill="#1f1f1f">${esc(t.you)}</text></g>
+  <g id="pp"><circle id="ring" cx="272" cy="98" r="36" fill="none" stroke="${sc?"#b3261e":"#0b57d0"}" stroke-width="4" opacity="0"/><circle cx="272" cy="98" r="30" fill="${sc?"#f9dedc":"#d3e3fd"}"/><text x="272" y="108" text-anchor="middle" font-size="28" font-weight="700" fill="${sc?"#5f1410":"#041e49"}">${ini}</text>
+   <text x="272" y="152" text-anchor="middle" font-size="15" font-weight="600" fill="#1f1f1f">${esc(short)}</text></g>
+  <g id="coin" transform="translate(70 80)"><circle r="14" fill="#f6c343" stroke="#a87b00" stroke-width="2"/><text y="5" text-anchor="middle" font-size="15" font-weight="800" fill="#5c4300">₹</text></g>
+ </svg>`}
+function go(name){
+  hush();S.run++;const run=S.run;
+  document.getElementById("view").outerHTML=`<div class="view" id="view">${scr[name]()}</div>`;
+  const v=document.getElementById("view");
+  document.querySelectorAll(".ms").forEach(e=>e.setAttribute("aria-hidden","true"));
+  v.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go==="start"?"start":b.dataset.go)));
+  if(name==="start"){beats(-1)}
+  hooks.screen(name);
+  if(name==="pause")story(run);
+  if(name==="pin"){S.pin="";beats(-1);speak(T().pinSay,0);bindPin(run)}
+  if(name==="success"){haptic("success");beats(-1);const t=T();speak(S.scn==="scam"?t.successSayS:t.successSay,0);v.querySelector("#rep2").onclick=()=>speak(S.scn==="scam"?t.successSayS:t.successSay,0)}
+  if(name==="help"){beats(-1);const c=v.querySelector(".row.hot");c&&c.focus({preventScroll:true})}
+  if(name==="stopped")beats(-1);
+}
+function bindPin(run){
+  const v=document.getElementById("view"),dots=v.querySelectorAll("#dots i");
+  v.querySelectorAll("[data-k]").forEach(b=>b.addEventListener("click",()=>{
+    const k=b.dataset.k;if(k==="⌫")S.pin=S.pin.slice(0,-1);else if(k!=="✓"&&S.pin.length<4)S.pin+="•";
+    dots.forEach((d,i)=>d.classList.toggle("f",i<S.pin.length));v.querySelector("#dots").setAttribute("aria-label",S.pin.length+" of 4 numbers entered");
+    if(S.pin.length===4)setTimeout(()=>{if(S.run===run)go("success")},450);
+  }));
+}
+function anim(dur,fn){return new Promise(r=>{if(S.rm){fn(1);r();return}const t0=performance.now();const f=n=>{const p=Math.min(1,(n-t0)/dur);fn(1-Math.pow(1-p,3));p<1?requestAnimationFrame(f):r()};requestAnimationFrame(f)})}
+async function story(run){
+  const v=document.getElementById("view"),t=T(),sc=S.scn==="scam",segs=t[sc?"scam":"happy"];
+  const ok=()=>S.run===run;
+  const $v=s=>v.querySelector(s),capSegs=v.querySelectorAll(".seg-t"),cap=$v("#cap");
+  const arc=$v("#arc"),coin=$v("#coin"),lvl=$v("#lvl"),ret=$v("#ret"),ring=$v("#ring"),amt=$v("#amt");
+  $v("#rep").onclick=()=>go("pause");
+  if(sc)$v("#stopB").focus({preventScroll:true});
+  bindHold(v,run);
+  const mark=i=>{capSegs.forEach((s,j)=>{s.classList.toggle("on",j===i);s.classList.toggle("said",j<i)});hooks.beat(i,segs[i]?segs[i][0]:"")};
+  haptic("caution");cap.classList.add("talk");
+  await wait(S.rm?100:450);if(!ok())return;
+  // beat 1: action
+  beats(0);mark(0);
+  const p1=speak(segs[0][1],sc?1500:900);
+  if(sc){const st=$v("#strike");await anim(500,p=>st.setAttribute("x2",128+104*p));$v("#lie").setAttribute("opacity",".35")}
+  const len=arc.getTotalLength();
+  await anim(900,p=>{arc.setAttribute("stroke-dashoffset",160*(1-p));const pt=arc.getPointAtLength(len*p);coin.setAttribute("transform",`translate(${pt.x} ${pt.y-6})`);lvl.setAttribute("width",40-28*p)});
+  await anim(320,p=>{coin.setAttribute("transform",`translate(${236+36*p} ${82+16*p}) scale(${1-.6*p})`);coin.setAttribute("opacity",1-p)});
+  await p1;if(!ok())return;
+  // beat 2: amount
+  beats(1);mark(1);const p2=speak(segs[1][1],900);
+  await anim(1800,p=>{amt.textContent="₹"+Math.round(2000*p).toLocaleString("en-IN")});
+  await p2;if(!ok())return;
+  // beat 3: person
+  beats(2);mark(2);ring.setAttribute("opacity","1");$v("#who").style.cssText="background:"+(sc?"#ffdcae":"#d3e3fd")+";border-radius:8px;padding:0 .3em;margin-left:-.3em;align-self:flex-start;transition:background .3s";
+  if(sc)$v("#who").textContent=t.collectFrom+" → "+t.suresh;
+  await speak(segs[2][1],900);if(!ok())return;
+  ring.setAttribute("opacity","0");$v("#who").style.background="transparent";
+  // beat 4: consequence
+  beats(3);mark(3);
+  if(!sc)$v("#yesB").disabled=false;
+  const p4=speak(segs[3][1],1100);
+  await anim(500,p=>ret.setAttribute("opacity",p));
+  await p4;if(!ok())return;
+  mark(99);cap.classList.remove("talk");beats(4);
+  if(sc){$v("#holdB").disabled=false}
+  S.seen=true;hooks.storyEnd();
+}
+function bindHold(v,run){
+  const b=v.querySelector("#holdB");if(!b)return;const fill=b.querySelector("i"),lab=b.querySelector("#holdL");let raf=0,t0=0;
+  const stop=()=>{cancelAnimationFrame(raf);fill.style.transform="scaleX(0)";lab.textContent=T().hold};
+  const start=e=>{if(b.disabled)return;e.preventDefault();t0=performance.now();lab.textContent=T().holding;
+    const f=n=>{const p=Math.min(1,(n-t0)/1000);fill.style.transform=`scaleX(${p})`;if(p>=1){if(S.run===run)go("pin")}else raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
+  b.addEventListener("pointerdown",start);["pointerup","pointerleave","pointercancel"].forEach(x=>b.addEventListener(x,stop));
+  b.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&!e.repeat)start(e)});b.addEventListener("keyup",e=>{if(e.key===" "||e.key==="Enter")stop()});
+  b.addEventListener("click",e=>e.preventDefault());
+}
+/* ---- controls ---- */
+$("#lng").innerHTML=ORDER.map(k=>`<button data-v="${k}" aria-pressed="${k===S.lang}" lang="${LANGATTR[k]||k}">${L[k].label}</button>`).join("");
+function scripts(){const t=T(),r=(a,b)=>`<tr><th>${a}</th><td>${esc(b)}</td></tr>`;
+  $("#scripts").innerHTML=r("Pause (everyday)",t.happy.map(s=>s[0]).join(" "))+r("Buttons",t.yes+" / "+t.stop)+r("Secret number",t.pinSay)+r("Success, spoken",t.successSay)+r("Scam warning",t.scam.map(s=>s[0]).join(" "))+r("Hold to pay",t.hold)+r("What to do now",[t.helpTitle,t.call,t.family,t.block,t.report].join(" · "))}
+function cur(){const v=document.getElementById("view");return v.querySelector(".pz")?"pause":v.querySelector(".ok")?"success":v.querySelector(".kp")?"pin":"start"}
+$("#lng").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.lang=b.dataset.v;hooks.fonts(S.lang);[...$("#lng").children].forEach(x=>x.setAttribute("aria-pressed",x===b));scrn.lang=LANGATTR[S.lang]||S.lang;scripts();go(cur()==="pause"?"pause":"start")});
+$("#scn").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.scn=b.dataset.v;[...$("#scn").children].forEach(x=>x.setAttribute("aria-pressed",x===b));go("start")});
+const tog=(id,key,after)=>$(id).addEventListener("click",()=>{S[key]=!S[key];$(id).setAttribute("aria-pressed",S[key]);after&&after()});
+tog("#tVoice","voice",()=>{if(!S.voice){hush();$("#vc").textContent="Voice: off, captions and vibration only"}});
+tog("#tMotion","rm",()=>scrn.classList.toggle("rm",S.rm));
+tog("#tText","big",()=>{phone.style.setProperty("--fs",S.big?"32px":"16px")});
+$("#tRestart").addEventListener("click",()=>go("start"));
+$("#tMotion").setAttribute("aria-pressed",S.rm);
+/* ---- showcase hooks: modes, tour, on-demand fonts ---- */
+const Q=new URLSearchParams(location.search),root=document.documentElement;
+const EMBED=Q.get("embed")==="1"&&window.parent!==window;
+const FULL=!EMBED&&(Q.get("full")==="1"||matchMedia("(max-width: 600px)").matches);
+if(EMBED)root.classList.add("embed");if(FULL)root.classList.add("full");
+const post=m=>{if(EMBED)try{parent.postMessage(Object.assign({src:"pbyp-app"},m),location.origin)}catch(e){}};
+let fontsDone={};
+const hooks={
+ tourStep:0,
+ fonts(lang){const fam=lang==="kn"?"Noto+Sans+Kannada":["hi","mr","bho"].includes(lang)?"Noto+Sans+Devanagari":null;if(!fam||fontsDone[fam])return;fontsDone[fam]=1;
+  const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+fam+":wght@400;500;700&display=swap";document.head.appendChild(l)},
+ ring(name){document.querySelectorAll(".tour-ring").forEach(e=>e.classList.remove("tour-ring"));if(!name)return;
+  const e=document.querySelector('[data-tour="'+name+'"]');if(e){e.classList.add("tour-ring");if(!EMBED)e.scrollIntoView({block:"nearest"})}},
+ done(step){if(this.tourStep===step){post({type:"tour:done",step});this.tourStep=0;this.ring(null)}},
+ screen(name){post({type:"state",screen:name,scn:S.scn,lang:S.lang});
+  if(name==="pause"&&this.tourStep===1)this.done(1);
+  if((name==="help"||name==="pin")&&this.tourStep===3)this.done(3);
+  if(this.pendingRing){const r=this.pendingRing;this.pendingRing=null;setTimeout(()=>this.ring(r),0)}},
+ beat(i,text){post({type:"beat",i,text:i>=0&&i<99?text:""})},
+ storyEnd(){post({type:"beat",i:4,text:""});[2,4,5].forEach(n=>this.done(n))},
+ set(o){if(o.scn&&o.scn!==S.scn){S.scn=o.scn;[...$("#scn").children].forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===S.scn))}
+  if(o.lang&&L[o.lang]&&o.lang!==S.lang){S.lang=o.lang;this.fonts(S.lang);[...$("#lng").children].forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===S.lang));scrn.lang=LANGATTR[S.lang]||S.lang;scripts()}
+  if("big" in o){S.big=!!o.big;$("#tText").setAttribute("aria-pressed",S.big);phone.style.setProperty("--fs",S.big?"32px":"16px")}
+  if("rm" in o){S.rm=!!o.rm;$("#tMotion").setAttribute("aria-pressed",S.rm);scrn.classList.toggle("rm",S.rm)}},
+ /* Tour steps: what the app sets up, which data-tour target gets the ring, and when the step counts as done */
+ TOUR:{1:{set:{scn:"happy",lang:"en"},go:"start",ring:"pay"},
+       2:{set:{scn:"happy"},go:"pause",ring:"caption"},
+       3:{set:{scn:"scam"},go:"pause",ring:"stop"},
+       4:{set:{scn:"happy",lang:"hil"},go:"pause",ring:"caption"},
+       5:{set:{big:true,rm:true},go:"pause",ring:"phone"}},
+ go(step){const t=this.TOUR[step];if(!t)return;this.tourStep=step;this.set(t.set);this.pendingRing=t.ring;go(t.go)},
+ reset(){this.tourStep=0;this.ring(null);this.set({big:false,rm:matchMedia("(prefers-reduced-motion: reduce)").matches});go("start")}
+};
+window.addEventListener("message",e=>{
+  if(e.origin!==location.origin||e.source!==window.parent)return;const m=e.data||{};
+  if(m.type==="tour:go")hooks.go(+m.step);else if(m.type==="tour:reset")hooks.reset();else if(m.type==="set"){hooks.set(m);go("start")}});
+if(FULL){const sb=$("#sheetB");sb.addEventListener("click",()=>{const on=root.classList.toggle("sheet");sb.setAttribute("aria-expanded",on)});
+  $("#backLink").href="../#tour";}
+scripts();
+const startStep=+Q.get("tour");
+if(hooks.TOUR[startStep])hooks.go(startStep);else go("start");
+post({type:"ready"});
+}
+</script>
+</body>
+</html>

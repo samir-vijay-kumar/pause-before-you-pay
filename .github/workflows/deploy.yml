@@ -1,0 +1,39 @@
+# Pause Before You Pay · GitHub Pages deploy
+# Author: Samir Vijay Kumar · © 2026 Samir Vijay Kumar. All rights reserved.
+# Builds the site from showcase/ (page at the root) and app/ (prototype at /app/).
+# Manual trigger only while the repo is private and Pages is off.
+# At launch: make the repo public, set Pages source to "GitHub Actions", then add `push: branches: [main]` below.
+name: Deploy to GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build site
+        run: |
+          mkdir -p _site/app
+          cp -R showcase/. _site/
+          cp -R app/. _site/app/
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
